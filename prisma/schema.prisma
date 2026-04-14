@@ -1,0 +1,42 @@
+datasource db {
+  provider = "mysql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model MeatPart {
+  id         Int         @id @default(autoincrement())
+  name       String
+  price      Float
+  inventories Inventory[]
+  orderItems OrderItem[]
+}
+
+model Inventory {
+  id          Int      @id @default(autoincrement())
+  meatPartId  Int
+  quantity    Float
+  date        DateTime @default(now())
+
+  meatPart    MeatPart @relation(fields: [meatPartId], references: [id])
+}
+
+model Order {
+  id         Int         @id @default(autoincrement())
+  totalPrice Float
+  createdAt  DateTime    @default(now())
+  items      OrderItem[]
+}
+
+model OrderItem {
+  id          Int      @id @default(autoincrement())
+  orderId     Int
+  meatPartId  Int
+  quantity    Float
+  price       Float
+
+  order       Order    @relation(fields: [orderId], references: [id])
+  meatPart    MeatPart @relation(fields: [meatPartId], references: [id])
+}
